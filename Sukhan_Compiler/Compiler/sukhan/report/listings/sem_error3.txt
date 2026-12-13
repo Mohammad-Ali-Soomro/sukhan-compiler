@@ -1,0 +1,4 @@
+semantic error at line 3: cannot initialize 'x' of type int with a value of type bool
+semantic error at line 5: operator '+' needs int operands, got bool and int
+semantic error at line 6: cannot compare int with bool
+compilation failed: 3 semantic error(s)

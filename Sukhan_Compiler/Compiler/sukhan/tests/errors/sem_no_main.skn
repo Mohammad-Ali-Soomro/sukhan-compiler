@@ -1,0 +1,4 @@
+// semantic error: every program needs int main()
+int helper() {
+    return 1;
+}

@@ -1,0 +1,12 @@
+int square(int n) {
+    return n * n;
+}
+
+int main() {
+    int total = 0;
+    for (int i = 1; i <= 3; i++) {
+        total += square(i);
+    }
+    cout << "total = " << total << endl;
+    return 0;
+}

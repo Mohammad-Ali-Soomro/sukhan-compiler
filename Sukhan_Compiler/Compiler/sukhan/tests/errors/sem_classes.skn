@@ -1,0 +1,18 @@
+// semantic errors: private member access, missing field and method
+class Counter {
+private:
+    int count;
+public:
+    void increment() {
+        count++;
+    }
+};
+
+int main() {
+    Counter c;
+    c.count = 10;
+    c.increment();
+    c.reset();
+    int v = c.value;
+    return 0;
+}

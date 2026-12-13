@@ -1,0 +1,4 @@
+p = (3, -4), manhattan = 7
+after move: (5, 6)
+withdraw 100 ok? 1, withdraw 10000 ok? 0
+balance = 650 after 3 transactions

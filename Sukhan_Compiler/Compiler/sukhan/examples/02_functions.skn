@@ -1,0 +1,46 @@
+// 02_functions.skn - functions, recursion and loops
+#include <iostream>
+using namespace std;
+
+int factorial(int n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+int fib(int n) {
+    int a = 0;
+    int b = 1;
+    for (int i = 0; i < n; i++) {
+        int next = a + b;
+        a = b;
+        b = next;
+    }
+    return a;
+}
+
+int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+bool isEven(int n) {
+    return n % 2 == 0;
+}
+
+int main() {
+    cout << "factorial(10) = " << factorial(10) << endl;
+    cout << "fib(0..10): ";
+    for (int i = 0; i <= 10; i++) {
+        cout << fib(i) << " ";
+    }
+    cout << endl;
+    cout << "gcd(84, 36) = " << gcd(84, 36) << endl;
+    cout << "isEven(42) = " << isEven(42) << endl;
+    return 0;
+}

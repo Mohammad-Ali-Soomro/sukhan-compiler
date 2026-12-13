@@ -1,0 +1,30 @@
+== Classes ==
+  class Account  (size 16 bytes)
+    field   private int    balance   [offset 0]
+    field   private int    transactions   [offset 8]
+    method  public  void deposit(int)   -> sk_Account_deposit
+    method  public  int getBalance()   -> sk_Account_getBalance
+    method  public  int getTransactions()   -> sk_Account_getTransactions
+    method  private void record()   -> sk_Account_record
+    method  public  bool withdraw(int)   -> sk_Account_withdraw
+  struct Point  (size 16 bytes)
+    field   public  int    x   [offset 0]
+    field   public  int    y   [offset 8]
+    method  public  int manhattan()   -> sk_Point_manhattan
+    method  public  void move(int, int)   -> sk_Point_move
+
+== Functions ==
+  int abs(int v)   -> sk_abs
+  int main()   -> main
+
+== Variables ==
+  Scope                     Name      Kind   Type      IR name   Line
+  Point::move               dx        param  int       dx        13
+  Point::move               dy        param  int       dy        13
+  Account::deposit          amount    param  int       amount    25
+  Account::withdraw         amount    param  int       amount    32
+  abs                       v         param  int       v         55
+  main                      p         local  Point     p         63
+  main                      acc       local  Account   acc       70
+  main                      ok        local  bool      ok        73
+  main                      tooMuch   local  bool      tooMuch   74

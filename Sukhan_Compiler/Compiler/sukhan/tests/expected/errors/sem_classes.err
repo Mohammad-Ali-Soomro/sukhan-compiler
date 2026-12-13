@@ -1,0 +1,4 @@
+semantic error at line 13: 'count' is a private member of Counter
+semantic error at line 15: Counter has no method named 'reset'
+semantic error at line 16: Counter has no field named 'value'
+compilation failed: 3 semantic error(s)

@@ -1,0 +1,6 @@
+// lexical errors: '@' and '$' are not characters of Sukhan
+int main() {
+    int count@ = 10;
+    int total = 5;$
+    return 0;
+}

@@ -1,0 +1,24 @@
+sk_square:
+    pushq %rbp
+    movq %rsp, %rbp
+    subq $16, %rsp
+    # zero-initialise the 16-byte frame
+    leaq -16(%rbp), %r10
+    movq $2, %r11
+1:
+    movq $0, (%r10)
+    addq $8, %r10
+    decq %r11
+    jnz 1b
+    # parameter n
+    movq %rdi, -8(%rbp)
+    # t1 = n * n
+    movq -8(%rbp), %rax
+    movq -8(%rbp), %rcx
+    imulq %rcx, %rax
+    movq %rax, -16(%rbp)
+    # return t1
+    movq -16(%rbp), %rax
+    leave
+    ret
+    .size sk_square, .-sk_square

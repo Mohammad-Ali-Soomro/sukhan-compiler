@@ -1,0 +1,49 @@
+// 08_matrix.skn - a 3x3 matrix stored in a flat array, with a Matrix-like struct
+#include <iostream>
+using namespace std;
+
+struct Stats {
+    int minimum;
+    int maximum;
+    int total;
+
+    void add(int v) {
+        if (total == 0 || v < minimum) { minimum = v; }
+        if (total == 0 || v > maximum) { maximum = v; }
+        total += v;
+    }
+};
+
+void multiply(int a[], int b[], int c[], int n) {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            int s = 0;
+            for (int k = 0; k < n; k++) {
+                s += a[i * n + k] * b[k * n + j];
+            }
+            c[i * n + j] = s;
+        }
+    }
+}
+
+int main() {
+    int a[9];
+    int b[9];
+    int c[9];
+    for (int i = 0; i < 9; i++) {
+        a[i] = i + 1;
+        b[i] = 9 - i;
+    }
+    multiply(a, b, c, 3);
+
+    Stats st;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            cout << c[i * 3 + j] << "\t";
+            st.add(c[i * 3 + j]);
+        }
+        cout << endl;
+    }
+    cout << "min " << st.minimum << ", max " << st.maximum << ", total " << st.total << endl;
+    return 0;
+}

@@ -1,0 +1,22 @@
+function main (main)
+    p[0] = 3
+    t1 = - 4
+    p[1] = t1
+    print_str "p = ("
+    t2 = p[0]
+    print t2
+    print_str ", "
+    t3 = p[1]
+    print t3
+    print_str "), manhattan = "
+    t4 = &p
+    param t4
+    t5 = call sk_Point_manhattan, 1
+    print t5
+    print_str "\n"
+    t6 = &p
+    param t6
+    param 2
+    param 10
+    call sk_Point_move, 3
+    print_str "after move: ("

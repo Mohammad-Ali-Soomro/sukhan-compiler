@@ -1,0 +1,35 @@
+Program
+  FuncDecl square(int n) -> int
+    Block
+      Return
+        Binary *
+          Var n
+          Var n
+  FuncDecl main() -> int
+    Block
+      VarDecl int total
+        IntLit 0
+      For
+        Init:
+          VarDecl int i
+            IntLit 1
+        Cond:
+          Binary <=
+            Var i
+            IntLit 3
+        Step:
+          Assign +=
+            Var i
+            IntLit 1
+        Body:
+          Block
+            Assign +=
+              Var total
+              Call square (1 args)
+                Var i
+      Cout
+        StrLit "total = "
+        Var total
+        StrLit "\n"
+      Return
+        IntLit 0

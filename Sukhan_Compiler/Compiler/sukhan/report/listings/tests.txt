@@ -1,0 +1,31 @@
+== Example programs ==
+  PASS  01_hello (opt)
+  PASS  01_hello (O0)
+  PASS  02_functions (opt)
+  PASS  02_functions (O0)
+  PASS  03_arrays (opt)
+  PASS  03_arrays (O0)
+  PASS  04_classes (opt)
+  PASS  04_classes (O0)
+  PASS  05_control_flow (opt)
+  PASS  05_control_flow (O0)
+  PASS  06_optimization (opt)
+  PASS  06_optimization (O0)
+  PASS  07_primes (opt)
+  PASS  07_primes (O0)
+  PASS  08_matrix (opt)
+  PASS  08_matrix (O0)
+  PASS  09_input (opt)
+  PASS  09_input (O0)
+== Programs that must be rejected ==
+  PASS  lex_bad_char
+  PASS  sem_classes
+  PASS  sem_functions
+  PASS  sem_no_main
+  PASS  sem_scope
+  PASS  sem_types
+  PASS  sem_undeclared
+  PASS  syntax_bad_expression
+  PASS  syntax_missing_semicolon
+
+passed: 27   failed: 0

@@ -1,0 +1,9 @@
+function Point::move (sk_Point_move)  params: this dx dy
+    t1 = this[0]
+    t2 = t1 + dx
+    this[0] = t2
+    t3 = this[1]
+    t4 = t3 + dy
+    this[1] = t4
+    return
+end Point::move

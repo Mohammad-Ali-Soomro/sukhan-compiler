@@ -1,0 +1,11 @@
+// semantic errors: redeclaration, use outside scope, break outside loop
+int main() {
+    int x = 1;
+    int x = 2;
+    for (int i = 0; i < 3; i++) {
+        int inner = i;
+    }
+    inner = 5;
+    break;
+    return 0;
+}

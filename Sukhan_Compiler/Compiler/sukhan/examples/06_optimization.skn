@@ -1,0 +1,21 @@
+// 06_optimization.skn - code written so the optimizer has work to do
+#include <iostream>
+using namespace std;
+
+int compute(int n) {
+    int width = 4 * 8;          // constant folding: 32
+    int height = width / 2;     // constant propagation + folding: 16
+    int area = width * height;  // 512
+    int unused = n * 1000;      // dead code: never read
+    int scale = n * 1 + 0;      // algebraic simplification: n
+    if (width > 100) {          // constant condition: always false
+        cout << "never printed" << endl;
+    }
+    return area + scale;
+}
+
+int main() {
+    int r = compute(5);
+    cout << "compute(5) = " << r << endl;
+    return 0;
+}

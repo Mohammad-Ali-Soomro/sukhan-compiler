@@ -1,0 +1,8 @@
+build/
+sukhanc
+tests/out/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+*.s

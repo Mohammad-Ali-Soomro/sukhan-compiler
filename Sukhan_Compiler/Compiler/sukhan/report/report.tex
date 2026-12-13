@@ -1,0 +1,649 @@
+% ============================================================================
+%  Sukhan compiler: project report (CS424 Compiler Construction, GIKI)
+%
+%  Build:   ./make_listings.sh          (refreshes every compiler output shown)
+%           xelatex report.tex && xelatex report.tex
+%
+%  The GIKI logo is read from figures/giki_logo.png. If that file is missing,
+%  a framed placeholder is printed in its place.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{0F6E56}
+\definecolor{codebg}{HTML}{F6F5F1}
+\definecolor{codeframe}{HTML}{DCD9D2}
+\definecolor{kw}{HTML}{0F4C81}
+\definecolor{cmt}{HTML}{6B7280}
+\definecolor{str}{HTML}{9A3412}
+
+\titleformat{\section}{\Large\bfseries\sffamily\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily}{\thesubsection}{0.8em}{}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=0.15em, topsep=0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Sukhan: a mini compiler for a C++-style language}
+\fancyhead[R]{\small\sffamily CS424 Compiler Construction}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------------------------------------------------------------- listings
+\lstdefinelanguage{Sukhan}{
+  morekeywords={int,bool,void,class,struct,public,private,if,else,while,for,
+                return,break,continue,true,false,cout,cin,endl,using,namespace},
+  sensitive=true,
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]",
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe}, framesep=4pt,
+  xleftmargin=4pt, xrightmargin=4pt,
+  columns=fullflexible, keepspaces=true,
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=4,
+  aboveskip=0.6em, belowskip=0.6em,
+}
+\lstdefinestyle{src}{language=Sukhan, keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cmt}\itshape, stringstyle=\color{str}}
+\lstdefinestyle{out}{}
+\lstdefinestyle{err}{basicstyle=\ttfamily\small\color{red!65!black}}
+\lstdefinestyle{tiny}{basicstyle=\ttfamily\scriptsize}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ================================================================ title page
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+\IfFileExists{figures/giki_logo.png}{%
+  \includegraphics[height=4.2cm]{figures/giki_logo.png}%
+}{%
+  \fbox{\parbox[c][3.6cm][c]{3.6cm}{\centering\sffamily\small GIKI logo\\(figures/giki\_logo.png)}}%
+}
+
+\vspace{0.8cm}
+{\large\sffamily Ghulam Ishaq Khan Institute of\\ Engineering Sciences and Technology\par}
+\vspace{0.3cm}
+{\sffamily Faculty of Computer Science and Engineering\par}
+
+\vspace{1.6cm}
+{\sffamily\large CS424 Compiler Construction\\ Term Project + OEL\par}
+
+\vspace{0.9cm}
+{\fontsize{34}{40}\selectfont\bfseries\sffamily\color{accent} Sukhan\par}
+\vspace{0.3cm}
+{\Large\sffamily A mini compiler for a C++-style language,\\ from source code to x86-64 machine code\par}
+
+\vspace{1.8cm}
+{\sffamily\large Group Members\par}
+\vspace{0.3cm}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+\textbf{Name} & \textbf{Registration No.} & \textbf{Faculty} \\
+\midrule
+Mumtaz Ali & 2023559 & Computer Science \\
+Mohammad Ali & 2023326 & Computer Science \\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\sffamily December 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================ 1
+\section{Group Members}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+\textbf{Name} & \textbf{Registration No.} & \textbf{Faculty} \\
+\midrule
+Mumtaz Ali & 2023559 & Computer Science (CS) \\
+Mohammad Ali & 2023326 & Computer Science (CS) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ================================================================ 2
+\section{Compiler Name}
+
+The language is called \textbf{Sukhan} (\emph{sukhan}, Urdu and Persian for ``speech''
+or ``discourse''), and its compiler is \textbf{\code{sukhanc}}. Source files use the
+extension \code{.skn}.
+
+Sukhan uses C++ syntax. Almost every Sukhan program is also a valid C++ program. That
+made the language easy to learn and gave us a correctness check: during development the
+output of each example was compared against the same program compiled with \code{g++}.
+
+\subsection{Language at a glance}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{>{\bfseries}l X}
+\toprule
+Types & \code{int} (64-bit), \code{bool}, \code{void}; fixed-size arrays \code{int a[10]};
+        array parameters \code{int a[]} passed by reference; objects of a \code{class}/\code{struct} \\
+Operators & \code{+ - * / \%}, \code{< <= > >= == !=}, \code{\&\& || !} (short-circuit),
+            unary \code{-}; assignments \code{= += -= *= /=}, \code{++ --} \\
+Control flow & \code{if}/\code{else}, \code{while}, \code{for}, \code{break}, \code{continue}, \code{return} \\
+Functions & typed parameters, recursion, calls in any order (no prototypes needed) \\
+Classes & \code{class} and \code{struct}, fields, methods, \code{public}/\code{private},
+          method calls on objects and inside methods (implicit \code{this}) \\
+I/O & \code{cout << ... << endl;} and \code{cin >> x;} \\
+C++ compatibility & \code{\#include} lines, \code{using namespace std;} and \code{std::} are accepted \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Example (\code{examples/04\_classes.skn}, shortened):
+
+\begin{lstlisting}[style=src]
+class Account {
+private:
+    int balance;
+    int transactions;
+public:
+    void deposit(int amount) {
+        if (amount > 0) { balance += amount; record(); }
+    }
+    int getBalance() { return balance; }
+private:
+    void record() { transactions++; }
+};
+
+int main() {
+    Account acc;
+    acc.deposit(500);
+    cout << "balance = " << acc.getBalance() << endl;
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Architecture}
+
+The compiler is written in C++17. The lexer is generated by \textbf{Flex} and the parser
+by \textbf{Bison} (the compiler construction tools); every other phase is hand-written.
+The back end emits x86-64 assembly for Linux, which \code{gcc} assembles and links into a
+native executable. We chose x86-64 because it is the processor in ordinary laptops, so
+compiled programs run directly on our own machines (under Linux or WSL).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 1.25cm,
+  box/.style={draw=accent, fill=accent!8, rounded corners=3pt, minimum height=1.25cm, inner sep=3pt,
+              text width=2.1cm, align=center, font=\sffamily\footnotesize},
+  io/.style={font=\sffamily\scriptsize\itshape, text=black!65},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=black!70}]
+\node[box] (lex) {\textbf{1. Lexer}\\ lexer.l (Flex)};
+\node[box, right=of lex] (par) {\textbf{2. Parser}\\ parser.y (Bison)};
+\node[box, right=of par] (sem) {\textbf{3. Semantic}\\ semantic.cpp};
+\node[box, right=of sem] (ir)  {\textbf{4. IR gen}\\ irgen.cpp};
+\node[box, below=1.15cm of ir] (opt) {\textbf{5. Optimizer}\\ optimizer.cpp};
+\node[box, left=of opt] (cg)  {\textbf{6. Code gen}\\ codegen.cpp};
+\node[box, left=of cg] (gcc) {\textbf{7. gcc}\\ assemble + link};
+\node[box, left=of gcc, fill=white] (exe) {native\\ executable};
+\node[io, left=0.25cm of lex, text width=1.3cm, align=right] (src) {source\\ .skn};
+\draw[arr] (src) -- (lex);
+\draw[arr] (lex) -- node[above, io]{tokens} (par);
+\draw[arr] (par) -- node[above, io]{AST} (sem);
+\draw[arr] (sem) -- node[above, io, align=center]{typed\\AST} (ir);
+\draw[arr] (ir) -- node[right, io]{TAC} (opt);
+\draw[arr] (opt) -- node[above, io]{TAC} (cg);
+\draw[arr] (cg) -- node[above, io]{.s} (gcc);
+\draw[arr] (gcc) -- (exe);
+\end{tikzpicture}
+\caption{The \code{sukhanc} pipeline. Each phase stops compilation if it finds errors.}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabularx}{\linewidth}{l l X l}
+\toprule
+\textbf{Phase} & \textbf{Source} & \textbf{Output} & \textbf{CLI flag} \\
+\midrule
+Lexical analysis & \code{lexer.l} & token stream & \code{--tokens} \\
+Syntax analysis & \code{parser.y}, \code{ast.h} & abstract syntax tree & \code{--ast} \\
+Semantic analysis & \code{semantic.cpp} & resolved names, types, symbol table & \code{--sem} \\
+Intermediate code & \code{irgen.cpp}, \code{tac.h} & three-address code (TAC) & \code{--tac} \\
+Optimization & \code{optimizer.cpp} & optimized TAC + statistics & \code{--opt} \\
+Code generation & \code{codegen.cpp} & x86-64 assembly & \code{--asm} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The front end (phases 1 to 3) knows Sukhan's syntax and rules but nothing about x86.
+The optimizer works on TAC, so it is machine-independent. Only \code{codegen.cpp} knows
+x86-64; porting Sukhan to another processor would mean replacing that one file.
+
+% ================================================================ 3
+\section{Lexical Analysis: Samples and Output}
+
+The lexer is a Flex specification of regular expressions. Flex compiles them into one
+deterministic finite automaton and generates \code{yylex()}, which the parser calls for
+each token. Ties are broken by two rules: the \emph{longest match} wins (\code{<=} is one
+token, not \code{<} then \code{=}; \code{whileCount} is an identifier), and for matches of
+equal length the \emph{earlier rule} wins (so \code{while} is a keyword, since keyword
+rules come before the identifier rule). Whitespace and both comment styles are discarded.
+Block comments use an exclusive start condition.
+
+\subsection*{Sample input (\code{report/samples/square\_sum.skn})}
+\lstinputlisting[style=src, numbers=left, numberstyle=\tiny\color{cmt}]{samples/square_sum.skn}
+
+\subsection*{Output of \code{sukhanc square\_sum.skn --tokens}}
+\begin{multicols}{2}
+\lstinputlisting[style=tiny]{listings/tokens.txt}
+\end{multicols}
+
+\subsection*{Lexical errors}
+Characters that belong to no token are reported with their line, skipped, and counted;
+compilation stops after parsing. Input \code{tests/errors/lex\_bad\_char.skn}
+contains \code{int count@ = 10;} and \code{int total = 5;\$}:
+\lstinputlisting[style=err]{listings/lex_error.txt}
+
+% ================================================================ 4
+\section{Syntax Analysis: Samples and Output}
+
+The parser is generated by Bison from the grammar in \code{src/parser.y} (full EBNF in
+Appendix~\ref{app:grammar}). It is an LALR(1) shift-reduce parser: on each token it either
+shifts the token onto its stack or reduces the top of the stack by a grammar rule, and
+each reduction runs a C++ action that builds a node of the abstract syntax tree.
+
+Three potential ambiguities are resolved so that Bison reports \textbf{zero conflicts}:
+\begin{itemize}
+\item \textbf{Operator precedence and associativity} come from \code{\%left} and
+      \code{\%precedence} declarations (\code{||} lowest, then \code{\&\&}, equality,
+      relational, additive, multiplicative, unary).
+\item \textbf{Dangling else}: \code{if} without \code{else} has lower precedence than the
+      \code{else} token, so \code{else} binds to the nearest \code{if}.
+\item \textbf{Declaration vs.\ statement}: \code{Point p;} and \code{p = 3;} both start
+      with an identifier; the next token (another identifier, or \code{=}, \code{[},
+      \code{.}, \code{(}) decides, so one token of lookahead suffices.
+\end{itemize}
+The parser also desugars \code{x++} into \code{x += 1} and \code{endl} into \code{"\textbackslash n"}.
+
+\subsection*{AST for \code{square\_sum.skn} (\code{--ast})}
+\lstinputlisting[style=out]{listings/ast.txt}
+
+\subsection*{Syntax error}
+Input \code{tests/errors/syntax\_missing\_semicolon.skn}, where line 3 reads
+\code{int x = 5} with no semicolon:
+\lstinputlisting[style=err]{listings/syntax_error.txt}
+The error is detected at the first token that cannot continue the statement, which is on
+the next line (GCC and Clang behave the same way).
+
+% ================================================================ 5
+\section{Semantic Analysis: Samples and Output}
+
+The semantic analyzer makes three passes: it records all classes (fields and method
+signatures), then all function signatures, then checks every body. Because signatures are
+collected first, functions and classes can be used before they are defined.
+
+Scopes are a stack of hash maps from name to symbol. A block pushes a map; a declaration
+checks only the innermost map for duplicates (an outer one may be shadowed); a lookup
+searches from the innermost map outwards. Inside a method, the outermost map holds the
+class's fields, so a bare name like \code{balance} means \code{this->balance}. Shadowed
+variables receive unique IR names (\code{x}, \code{x.1}, \ldots).
+
+Type rules are strict: arithmetic needs \code{int}, comparisons of order need \code{int},
+\code{==}/\code{!=} need two operands of the same type, assignments and arguments need
+exactly the declared type. Conditions accept \code{int} or \code{bool}, as in C++.
+Errors are collected rather than stopping at the first one, and an expression that already
+failed gets the type \code{<error>}, which silences follow-up messages about it.
+
+\subsection*{Symbol table for \code{examples/04\_classes.skn} (\code{--sem})}
+\lstinputlisting[style=tiny]{listings/symbols.txt}
+User functions get the prefix \code{sk\_} and methods become \code{sk\_Class\_method}, so
+a Sukhan function named \code{abs} cannot clash with the C library.
+
+\subsection*{Semantic errors}
+\textbf{Classes} (\code{sem\_classes.skn}): private access, unknown method and field.
+\lstinputlisting[style=err]{listings/sem_error1.txt}
+\textbf{Functions} (\code{sem\_functions.skn}): returns and arguments.
+\lstinputlisting[style=err]{listings/sem_error2.txt}
+\textbf{Types} (\code{sem\_types.skn}):
+\lstinputlisting[style=err]{listings/sem_error3.txt}
+\textbf{Scopes} (\code{sem\_scope.skn}): redeclaration, out-of-scope use, \code{break}
+outside a loop.
+\lstinputlisting[style=err]{listings/sem_error4.txt}
+
+% ================================================================ 6
+\section{Intermediate Code Generation: Samples}
+
+The intermediate representation is \textbf{three-address code}: each instruction has at
+most one operator and at most three addresses (one result and two operands). Operands are
+variables, temporaries (\code{t1}, \code{t2}, \ldots) or constants.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\small
+\begin{tabular}{ll@{\hspace{2em}}ll}
+\toprule
+\code{x = a} & copy & \code{param a} & pass an argument \\
+\code{x = a op b} & binary operation & \code{x = call f, n} & call with $n$ params \\
+\code{x = op a} & unary \code{-} or \code{!} & \code{return a} & return \\
+\code{x = arr[i]} & load element & \code{L:} \ / \ \code{goto L} & label, jump \\
+\code{arr[i] = a} & store element & \code{ifFalse a goto L} & conditional jump \\
+\code{x = \&arr} & address of array/object & \code{print a}, \code{read x} & I/O \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Expressions are flattened one operator at a time; \code{if}, \code{while} and \code{for}
+become labels and conditional jumps; \code{\&\&} and \code{||} short-circuit; a field
+\code{p.y} is element \code{p[1]}; and a method call passes the object's address as a
+hidden first argument, \code{this}, exactly as C++ does.
+
+\subsection*{Sample input (\code{report/samples/loop.skn})}
+\lstinputlisting[style=src, numbers=left, numberstyle=\tiny\color{cmt}]{samples/loop.skn}
+
+\subsection*{Generated TAC (\code{--tac})}
+\begin{multicols}{2}
+\lstinputlisting[style=tiny]{listings/tac_loop.txt}
+\end{multicols}
+Note the short-circuit pattern for \code{a[i] > 0 \&\& a[i] < 100} (\code{t2 = 0} \ldots
+\code{t2 = 1}), the \code{continue} that jumps to the step label \code{L2}, and
+\code{t2 = \&data} passing the array by address. The generator is deliberately naive; the
+optimizer cleans up afterwards.
+
+\subsection*{Methods and objects (\code{examples/04\_classes.skn})}
+\begin{multicols}{2}
+\textbf{Method} \code{Point::move}: fields reached through \code{this}
+\lstinputlisting[style=tiny]{listings/tac_method.txt}
+\columnbreak
+\textbf{Calls on objects} in \code{main} (start)
+\lstinputlisting[style=tiny]{listings/tac_main_classes.txt}
+\end{multicols}
+
+% ================================================================ 7
+\section{Code Optimization: Samples}
+
+The optimizer works on TAC and is therefore machine-independent. Passes 1 to 5 are
+\emph{local}: they track facts inside one basic block and forget them at every label and
+after every jump, because control may arrive there from elsewhere. All passes repeat
+until a whole round changes nothing, since one pass often creates work for another.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabularx}{\linewidth}{r l X}
+\toprule
+\# & \textbf{Pass} & \textbf{Effect} \\
+\midrule
+1 & Constant folding & \code{t1 = 4 * 8} $\Rightarrow$ \code{t1 = 32} (never folds division by zero) \\
+2 & Constant propagation & a variable known to hold a constant is replaced by it \\
+3 & Algebraic simplification & \code{x+0}, \code{x-0}, \code{x*1}, \code{x/1} $\Rightarrow$ \code{x};\ \code{x*0} $\Rightarrow$ \code{0} \\
+4 & Copy propagation & after \code{t3 = y}, uses of \code{t3} become \code{y} \\
+5 & Constant conditions & \code{ifFalse 1 goto L} removed; \code{ifFalse 0 goto L} $\Rightarrow$ \code{goto L} \\
+6 & Dead code elimination & side-effect-free instructions whose result is never read \\
+7 & Temporary coalescing & \code{t8 = s + t7; s = t8} $\Rightarrow$ \code{s = s + t7} \\
+8 & Unreachable code & instructions after \code{goto}/\code{return} before the next label \\
+9 & Jump cleanup & jump threading, \code{goto L} just before \code{L:}, unused labels \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Example 1: \code{examples/06\_optimization.skn}}
+\lstinputlisting[style=src]{../examples/06_optimization.skn}
+
+\begin{multicols}{2}
+\textbf{Before} (\code{--tac})
+\lstinputlisting[style=tiny]{listings/opt_before.txt}
+\columnbreak
+\textbf{After} (\code{--opt})
+\lstinputlisting[style=tiny]{listings/opt_after.txt}
+\end{multicols}
+
+The whole body of \code{compute} reduces to \code{t8 = 512 + n; return t8}: \code{width},
+\code{height} and \code{area} are folded to constants, \code{unused} is dead,
+\code{n * 1 + 0} simplifies to \code{n}, the condition \code{32 > 100} is false so its
+branch is unreachable, and in \code{main} the copy \code{r = t1} is propagated away.
+
+\subsection*{Example 2: the loop of Section 6 after optimization}
+\lstinputlisting[style=tiny]{listings/opt_loop.txt}
+Jump threading sends the \code{else \{ continue; \}} branch straight to \code{L2}, the
+empty blocks and their labels disappear, and \code{s += a[i]} and \code{i++} lose their
+temporaries. The function goes from 28 to 22 instructions (labels included).
+
+\textbf{Correctness:} the test suite builds every example with and without optimization
+(\code{-O0}) and requires both to print exactly the expected output.
+
+% ================================================================ 8
+\section{Machine Code Generation: Samples}
+
+The back end translates each TAC instruction into x86-64 assembly (GNU assembler, AT\&T
+syntax) following the System V calling convention: arguments in \code{\%rdi, \%rsi, \%rdx,
+\%rcx, \%r8, \%r9}, result in \code{\%rax}. Every variable and temporary has an 8-byte
+stack slot below \code{\%rbp}; arrays and objects occupy consecutive slots. The frame size
+is rounded to 16 bytes to keep the stack aligned for calls, and the frame is zeroed on
+entry so variables start at 0. \code{cout} and \code{cin} become calls to the C library's
+\code{printf} and \code{scanf}; \code{gcc} assembles and links the result.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{TAC} & \textbf{x86-64} \\
+\midrule
+\code{x = a + b} & \code{movq a,\%rax; movq b,\%rcx; addq \%rcx,\%rax; movq \%rax,x} \\
+\code{x = a / b} & \code{cqto; idivq \%rcx} (quotient in \code{\%rax}, remainder in \code{\%rdx}) \\
+\code{x = a < b} & \code{cmpq \%rcx,\%rax; setl \%al; movzbq \%al,\%rax} \\
+\code{x = arr[i]} & base address in \code{\%rax}; \code{movq (\%rax,\%rcx,8),\%rdx} \\
+\code{x = p[1]} & constant index as displacement: \code{movq 8(\%rax),\%rdx} \\
+\code{ifFalse a goto L} & \code{cmpq \$0,\%rax; je .L} \\
+\code{x = call f, n} & params into argument registers; \code{call f}; store \code{\%rax} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Assembly for \code{square} (from \code{square\_sum.skn}, Section 3)}
+Each block is preceded by the TAC instruction it implements, as a comment.
+\lstinputlisting[style=tiny]{listings/asm_square.txt}
+
+\subsection*{Assembly for \code{main}}
+\begin{multicols}{2}
+\lstinputlisting[style=tiny]{listings/asm_main.txt}
+\end{multicols}
+
+\subsection*{Read-only data section}
+\lstinputlisting[style=tiny]{listings/asm_data.txt}
+
+\subsection*{Running the result}
+\begin{lstlisting}[style=out]
+$ ./sukhanc report/samples/square_sum.skn -o square_sum
+built square_sum
+$ ./square_sum
+\end{lstlisting}
+\vspace{-0.9em}
+\lstinputlisting[style=out]{listings/run_square.txt}
+
+\subsection*{All example programs}
+\lstinputlisting[style=tiny]{listings/run_examples.txt}
+
+% ================================================================ 9
+\section{Interface of the Compiler}
+
+\subsection{Command-line interface}
+
+\begin{lstlisting}[style=tiny]
+Usage: sukhanc <source.skn> [options]
+
+Phase output:
+  --tokens     print the token stream          (lexical analysis)
+  --ast        print the abstract syntax tree  (syntax analysis)
+  --sem        print the symbol table          (semantic analysis)
+  --tac        print three-address code        (intermediate code)
+  --opt        print optimized TAC + summary   (code optimization)
+  --asm        print x86-64 assembly           (code generation)
+  --all        print all of the above
+
+Build:
+  -o <file>    name of the executable (default: source name without .skn)
+  -O0          turn optimization off
+  -S           stop after writing the assembly file <output>.s
+  --run        run the program after building it
+  -h, --help   show this message
+\end{lstlisting}
+
+Typical session:
+\begin{lstlisting}[style=out]
+$ make                                         # bison + flex + g++  ->  ./sukhanc
+$ ./sukhanc examples/03_arrays.skn --run       # compile and run
+$ ./sukhanc examples/06_optimization.skn --tac --opt -S   # IR before/after
+$ make test                                    # regression tests
+\end{lstlisting}
+
+\subsection{Graphical interface}
+
+The command \code{python3 gui/server.py} starts a small web server that uses only the
+Python standard library; the interface is then at \code{http://localhost:8080}. The page has a source editor with every example in a
+drop-down list, an optimization switch, a box for program input, and one tab per
+compiler phase. It calls the same \code{sukhanc} binary, so it shows exactly what the
+command line produces.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/gui_output.png}
+\caption{Compiling and running \code{04\_classes.skn}: the Output tab.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/gui_optimized.png}
+\caption{The same program, \emph{5. Optimized} tab: TAC for the methods after optimization.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/gui_asm.png}
+\caption{The \emph{6. x86-64} tab: generated assembly with the TAC as comments.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/gui_error.png}
+\caption{Semantic errors are shown in red and later phases do not run.}
+\end{figure}
+
+% ================================================================ 10
+\section{Testing}
+
+\code{make test} runs \code{tests/run\_tests.sh}. Each of the nine example programs is
+compiled twice (optimized and \code{-O0}), run, and compared with its expected output;
+each of the nine erroneous programs in \code{tests/errors/} must be rejected with exactly
+the expected messages.
+
+\lstinputlisting[style=tiny]{listings/tests.txt}
+
+In addition, the example programs (which are valid C++) were compiled with \code{g++} and
+produced identical output. The two exceptions, \code{04\_classes} and \code{08\_matrix},
+read object fields before assigning them. In C++ that reads uninitialized memory
+(undefined behaviour), whereas Sukhan guarantees zero, so Sukhan's output is the
+intended one.
+
+% ================================================================ 11
+\section{Project Structure, Limitations and Conclusion}
+
+\subsection*{Deliverable layout}
+\begin{lstlisting}[style=tiny]
+sukhan/
+  Makefile            build rules: bison, flex, g++
+  README.md           overview and quick start
+  src/                lexer.l, parser.y, ast.*, types.h, symbols.h, semantic.*,
+                      tac.*, irgen.*, optimizer.*, codegen.*, main.cpp
+  examples/           9 sample programs (.skn)
+  tests/              run_tests.sh, programs with errors, expected outputs, inputs
+  gui/                server.py, index.html
+  docs/               11 documentation files, one per topic and phase
+  report/             this report (report.tex, report.pdf), samples, listings, figures
+\end{lstlisting}
+
+\subsection*{Limitations (chosen to keep the scope appropriate)}
+Only \code{int} and \code{bool} variables (strings only as \code{cout} literals); no global
+variables; classes without constructors, inheritance, or array fields, and objects cannot
+be passed or returned; at most six parameters; no array bounds checking; the parser stops
+at the first syntax error; the target is x86-64 Linux (or WSL). The back end keeps every
+value in memory rather than allocating registers, which makes it simple to verify; a
+linear-scan register allocator and global data-flow optimizations would be the natural
+next steps.
+
+\subsection*{Conclusion}
+\code{sukhanc} implements every phase of a compiler: a Flex lexer, a conflict-free Bison
+LALR(1) grammar that builds an AST, a semantic analyzer with scoped symbol tables and
+strict type checking, three-address code generation, nine machine-independent
+optimizations run to a fixed point, and an x86-64 back end following the System V ABI.
+It compiles non-trivial programs with functions, recursion, loops, arrays and classes
+into native executables, and every phase can be inspected from the command line or the
+graphical interface.
+
+% ================================================================ appendix
+\appendix
+\section{Grammar (EBNF)}\label{app:grammar}
+\begin{lstlisting}[style=tiny]
+program     = { class_decl | func_def } ;
+class_decl  = ( "class" | "struct" ) ID "{" { member } "}" ";" ;
+member      = "public" ":" | "private" ":" | type ID ";" | func_def ;
+func_def    = type ID "(" [ param { "," param } ] ")" block ;
+param       = type ID [ "[" "]" ] ;
+type        = "int" | "bool" | "void" | ID ;
+
+block       = "{" { stmt } "}" ;
+stmt        = var_decl ";" | simple_stmt ";"
+            | "if" "(" expr ")" stmt [ "else" stmt ]
+            | "while" "(" expr ")" stmt
+            | "for" "(" [ var_decl | simple_stmt ] ";" [ expr ] ";" [ simple_stmt ] ")" stmt
+            | "return" [ expr ] ";" | "break" ";" | "continue" ";"
+            | block | cout_stmt ";" | cin_stmt ";" ;
+var_decl    = type ID [ "=" expr ] | type ID "[" INT_LIT "]" ;
+simple_stmt = lvalue ( "=" | "+=" | "-=" | "*=" | "/=" ) expr
+            | lvalue ( "++" | "--" ) | ( "++" | "--" ) lvalue | call ;
+cout_stmt   = "cout" "<<" ( expr | STRING_LIT | "endl" ) { "<<" ( expr | STRING_LIT | "endl" ) } ;
+cin_stmt    = "cin" ">>" lvalue { ">>" lvalue } ;
+
+expr        = expr ( "||" | "&&" | "==" | "!=" | "<" | "<=" | ">" | ">="
+                   | "+" | "-" | "*" | "/" | "%" ) expr
+            | ( "-" | "!" ) expr | "(" expr ")"
+            | INT_LIT | "true" | "false" | lvalue | call ;
+lvalue      = ID | ID "[" expr "]" | ID "." ID ;
+call        = ID "(" [ expr { "," expr } ] ")" | ID "." ID "(" [ expr { "," expr } ] ")" ;
+
+(* precedence, lowest to highest: ||  &&  == !=  < <= > >=  + -  * / %  unary - ! *)
+\end{lstlisting}
+
+\end{document}

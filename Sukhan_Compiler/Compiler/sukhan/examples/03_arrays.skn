@@ -1,0 +1,62 @@
+// 03_arrays.skn - arrays, array parameters (passed by reference) and sorting
+#include <iostream>
+using namespace std;
+
+void printArray(int a[], int n) {
+    for (int i = 0; i < n; i++) {
+        cout << a[i] << " ";
+    }
+    cout << endl;
+}
+
+void bubbleSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                int tmp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+int sum(int a[], int n) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        total += a[i];
+    }
+    return total;
+}
+
+int binarySearch(int a[], int n, int key) {
+    int lo = 0;
+    int hi = n - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == key) {
+            return mid;
+        } else if (a[mid] < key) {
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return -1;
+}
+
+int main() {
+    int data[8];
+    data[0] = 42; data[1] = 7; data[2] = 19; data[3] = 3;
+    data[4] = 88; data[5] = 23; data[6] = 1; data[7] = 56;
+
+    cout << "before: ";
+    printArray(data, 8);
+    bubbleSort(data, 8);
+    cout << "after:  ";
+    printArray(data, 8);
+    cout << "sum = " << sum(data, 8) << endl;
+    cout << "index of 23 = " << binarySearch(data, 8, 23) << endl;
+    cout << "index of 5  = " << binarySearch(data, 8, 5) << endl;
+    return 0;
+}

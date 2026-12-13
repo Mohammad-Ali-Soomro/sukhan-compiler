@@ -1,0 +1,68 @@
+main:
+    pushq %rbp
+    movq %rsp, %rbp
+    subq $32, %rsp
+    # zero-initialise the 32-byte frame
+    leaq -32(%rbp), %r10
+    movq $4, %r11
+1:
+    movq $0, (%r10)
+    addq $8, %r10
+    decq %r11
+    jnz 1b
+    # total = 0
+    movq $0, %rax
+    movq %rax, -8(%rbp)
+    # i = 1
+    movq $1, %rax
+    movq %rax, -16(%rbp)
+.L1:
+    # t1 = i <= 3
+    movq -16(%rbp), %rax
+    movq $3, %rcx
+    cmpq %rcx, %rax
+    setle %al
+    movzbq %al, %rax
+    movq %rax, -24(%rbp)
+    # ifFalse t1 goto L3
+    movq -24(%rbp), %rax
+    cmpq $0, %rax
+    je .L3
+    # t2 = call sk_square, 1
+    # param i
+    movq -16(%rbp), %rdi
+    call sk_square
+    movq %rax, -32(%rbp)
+    # total = total + t2
+    movq -8(%rbp), %rax
+    movq -32(%rbp), %rcx
+    addq %rcx, %rax
+    movq %rax, -8(%rbp)
+    # i = i + 1
+    movq -16(%rbp), %rax
+    movq $1, %rcx
+    addq %rcx, %rax
+    movq %rax, -16(%rbp)
+    # goto L1
+    jmp .L1
+.L3:
+    # print_str "total = "
+    leaq .Lstr0(%rip), %rsi
+    leaq .Lfmt_str(%rip), %rdi
+    xorl %eax, %eax
+    call printf@PLT
+    # print total
+    movq -8(%rbp), %rsi
+    leaq .Lfmt_int(%rip), %rdi
+    xorl %eax, %eax
+    call printf@PLT
+    # print_str "\n"
+    leaq .Lstr1(%rip), %rsi
+    leaq .Lfmt_str(%rip), %rdi
+    xorl %eax, %eax
+    call printf@PLT
+    # return 0
+    movq $0, %rax
+    leave
+    ret
+    .size main, .-main

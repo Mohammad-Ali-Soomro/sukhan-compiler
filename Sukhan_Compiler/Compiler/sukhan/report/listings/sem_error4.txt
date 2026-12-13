@@ -1,0 +1,4 @@
+semantic error at line 4: 'x' is already declared in this scope (line 3)
+semantic error at line 8: undeclared identifier 'inner'
+semantic error at line 9: 'break' outside of a loop
+compilation failed: 3 semantic error(s)

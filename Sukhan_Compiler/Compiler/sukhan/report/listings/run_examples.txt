@@ -1,0 +1,47 @@
+$ ./sukhanc examples/01_hello.skn --run
+Assalam-o-Alaikum from Sukhan!
+a + b = 12
+a * b - 3 = 32
+a / b = 1, a % b = 2
+
+$ ./sukhanc examples/02_functions.skn --run
+factorial(10) = 3628800
+fib(0..10): 0 1 1 2 3 5 8 13 21 34 55 
+gcd(84, 36) = 12
+isEven(42) = 1
+
+$ ./sukhanc examples/03_arrays.skn --run
+before: 42 7 19 3 88 23 1 56 
+after:  1 3 7 19 23 42 56 88 
+sum = 239
+index of 23 = 4
+index of 5  = -1
+
+$ ./sukhanc examples/04_classes.skn --run
+p = (3, -4), manhattan = 7
+after move: (5, 6)
+withdraw 100 ok? 1, withdraw 10000 ok? 0
+balance = 650 after 3 transactions
+
+$ ./sukhanc examples/05_control_flow.skn --run
+1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz 
+sum of even numbers up to 20 = 110
+short-circuit && avoided division by zero
+inRange = 1, !inRange = 0
+
+$ ./sukhanc examples/06_optimization.skn --run
+compute(5) = 517
+
+$ ./sukhanc examples/07_primes.skn --run
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97 
+primes below 100: 25
+
+$ ./sukhanc examples/08_matrix.skn --run
+30	24	18	
+84	69	54	
+138	114	90	
+min 18, max 138, total 621
+
+$ printf "4\n10 20 30 41\n" | ./sukhanc examples/09_input.skn --run
+How many numbers? total = 101
+average = 25

@@ -1,0 +1,19 @@
+// 07_primes.skn - Sieve of Eratosthenes with a bool array
+#include <iostream>
+using namespace std;
+
+int main() {
+    bool composite[101];
+    int count = 0;
+    for (int i = 2; i <= 100; i++) {
+        if (!composite[i]) {
+            count++;
+            cout << i << " ";
+            for (int j = i * i; j <= 100; j += i) {
+                composite[j] = true;
+            }
+        }
+    }
+    cout << endl << "primes below 100: " << count << endl;
+    return 0;
+}

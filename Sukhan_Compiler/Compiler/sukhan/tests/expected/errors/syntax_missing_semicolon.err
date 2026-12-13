@@ -1,0 +1,2 @@
+syntax error at line 4 near 'cout': syntax error, unexpected cout, expecting ';'
+compilation failed: 0 lexical, 1 syntax error(s)

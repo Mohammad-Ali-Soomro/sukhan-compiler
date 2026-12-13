@@ -1,0 +1,25 @@
+function compute (sk_compute)  params: n
+    t8 = 512 + n
+    return t8
+end compute
+
+function main (main)
+    param 5
+    t1 = call sk_compute, 1
+    print_str "compute(5) = "
+    print t1
+    print_str "\n"
+    return 0
+end main
+
+Optimization summary
+  constant folding        : 4
+  constant propagation    : 9
+  algebraic simplification: 2
+  copy propagation        : 4
+  constant branches       : 1
+  dead code removed       : 13
+  temporaries coalesced   : 0
+  unreachable removed     : 2
+  jumps/labels removed    : 2
+  instructions            : 25 -> 8

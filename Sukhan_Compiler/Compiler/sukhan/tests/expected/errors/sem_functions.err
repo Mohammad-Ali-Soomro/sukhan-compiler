@@ -1,0 +1,5 @@
+semantic error at line 7: void function 'hello' cannot return a value
+semantic error at line 11: function 'check' must return a bool
+semantic error at line 15: 'add' expects 2 argument(s) but got 1
+semantic error at line 16: argument 2 of 'add' should be int, got bool
+compilation failed: 4 semantic error(s)

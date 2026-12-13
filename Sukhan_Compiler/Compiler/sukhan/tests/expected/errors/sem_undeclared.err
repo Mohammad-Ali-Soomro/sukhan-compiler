@@ -1,0 +1,3 @@
+semantic error at line 4: undeclared identifier 'b'
+semantic error at line 5: undeclared function 'square'
+compilation failed: 2 semantic error(s)

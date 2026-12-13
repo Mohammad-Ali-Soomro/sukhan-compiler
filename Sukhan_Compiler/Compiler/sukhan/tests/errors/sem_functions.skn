@@ -1,0 +1,18 @@
+// semantic errors: wrong argument count/type, bad returns
+int add(int a, int b) {
+    return a + b;
+}
+
+void hello() {
+    return 5;
+}
+
+bool check(int v) {
+    return;
+}
+
+int main() {
+    int r = add(1);
+    int s = add(1, true);
+    return 0;
+}

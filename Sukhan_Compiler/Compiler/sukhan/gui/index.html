@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sukhan Compiler</title>
+<!--
+  index.html - front end of the Sukhan web interface (served by gui/server.py).
+  Left: source editor, examples, input. Right: one tab per compiler phase.
+-->
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280;
+    --line: #dcd9d2; --accent: #0f6e56; --accent-soft: #e3f1ec; --error: #b42318;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); height: 100vh; display: flex;
+         flex-direction: column; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 12px 20px;
+           border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .3px; }
+  header h1 span { color: var(--accent); font-weight: 600; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  main { flex: 1; display: grid; grid-template-columns: minmax(380px, 44%) 1fr;
+         gap: 14px; padding: 14px; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           display: flex; flex-direction: column; min-height: 0; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 12px;
+             border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  select, button { font: inherit; padding: 6px 10px; border-radius: 6px;
+                   border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff;
+                   font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .6; cursor: wait; }
+  label.check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  textarea { font: 13px/1.5 var(--mono); border: 0; resize: none; padding: 12px;
+             outline: none; color: var(--ink); background: transparent; tab-size: 4; }
+  #code { flex: 1; min-height: 0; }
+  .stdin-box { border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+  .stdin-box span { font-size: 12px; color: var(--muted); padding: 6px 12px 0; }
+  #stdin { height: 64px; }
+  .tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--line);
+          flex-wrap: wrap; }
+  .tab { border: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted);
+         padding: 7px 12px; cursor: pointer; }
+  .tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  pre { margin: 0; padding: 14px; overflow: auto; flex: 1; font: 13px/1.5 var(--mono);
+        white-space: pre; }
+  #status { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px;
+            color: var(--muted); white-space: pre-wrap; font-family: var(--mono); }
+  #status.error { color: var(--error); }
+  #status.ok { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Sukhan</span> Compiler</h1>
+  <p>Source &rarr; tokens &rarr; AST &rarr; symbols &rarr; TAC &rarr; optimized TAC &rarr; x86-64 &rarr; run</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="toolbar">
+      <select id="examples"><option value="">Load an example...</option></select>
+      <label class="check"><input type="checkbox" id="optimize" checked> optimize</label>
+      <span style="flex:1"></span>
+      <button class="primary" id="compile">Compile &amp; Run</button>
+    </div>
+    <textarea id="code" spellcheck="false">int main() {
+    cout << "Hello from Sukhan!" << endl;
+    return 0;
+}</textarea>
+    <div class="stdin-box">
+      <span>Program input (for cin)</span>
+      <textarea id="stdin" spellcheck="false" placeholder="e.g. 3 10 20 30"></textarea>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" id="tabs"></div>
+    <pre id="view">Press "Compile &amp; Run" to see every phase of the compiler.</pre>
+    <div id="status">Ready.</div>
+  </section>
+</main>
+
+<script>
+  // One tab per compiler phase, plus the program's output.
+  const TABS = [
+    ["output",  "Output"],
+    ["tokens",  "1. Tokens"],
+    ["ast",     "2. AST"],
+    ["symbols", "3. Symbols"],
+    ["tac",     "4. TAC"],
+    ["opt",     "5. Optimized"],
+    ["asm",     "6. x86-64"],
+  ];
+  let result = null;
+  let current = "output";
+
+  const $ = (id) => document.getElementById(id);
+
+  function renderTabs() {
+    $("tabs").innerHTML = "";
+    for (const [key, title] of TABS) {
+      const b = document.createElement("button");
+      b.className = "tab" + (key === current ? " active" : "");
+      b.textContent = title;
+      b.onclick = () => { current = key; renderTabs(); renderView(); };
+      $("tabs").appendChild(b);
+    }
+  }
+
+  function renderView() {
+    if (!result) return;
+    let text;
+    if (current === "output") {
+      text = result.compiled
+        ? (result.output || "(no output)") + "\n\n[exit code " + result.exitCode + "]"
+        : "Compilation failed. See the messages below.";
+    } else {
+      text = result.phases[current] || "(this phase did not run)";
+    }
+    $("view").textContent = text;
+  }
+
+  // Make the Tab key insert spaces in the editor.
+  $("code").addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const t = e.target, s = t.selectionStart;
+      t.value = t.value.slice(0, s) + "    " + t.value.slice(t.selectionEnd);
+      t.selectionStart = t.selectionEnd = s + 4;
+    }
+  });
+
+  $("compile").onclick = async () => {
+    $("compile").disabled = true;
+    $("status").className = "";
+    $("status").textContent = "Compiling...";
+    try {
+      const res = await fetch("/compile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: $("code").value,
+          optimize: $("optimize").checked,
+          stdin: $("stdin").value,
+        }),
+      });
+      result = await res.json();
+      $("status").className = result.compiled ? "ok" : "error";
+      $("status").textContent = result.diagnostics.trim() || "Done.";
+      renderView();
+    } catch (err) {
+      $("status").className = "error";
+      $("status").textContent = "Could not reach the server: " + err;
+    }
+    $("compile").disabled = false;
+  };
+
+  fetch("/examples").then((r) => r.json()).then((examples) => {
+    for (const name of Object.keys(examples)) {
+      const o = document.createElement("option");
+      o.value = name; o.textContent = name;
+      $("examples").appendChild(o);
+    }
+    $("examples").onchange = (e) => {
+      if (e.target.value) $("code").value = examples[e.target.value];
+    };
+  });
+
+  renderTabs();
+</script>
+</body>
+</html>

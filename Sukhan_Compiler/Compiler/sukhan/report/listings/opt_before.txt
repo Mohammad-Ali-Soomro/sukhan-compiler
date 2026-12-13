@@ -1,0 +1,30 @@
+function compute (sk_compute)  params: n
+    t1 = 4 * 8
+    width = t1
+    t2 = width / 2
+    height = t2
+    t3 = width * height
+    area = t3
+    t4 = n * 1000
+    unused = t4
+    t5 = n * 1
+    t6 = t5 + 0
+    scale = t6
+    t7 = width > 100
+    ifFalse t7 goto L1
+    print_str "never printed"
+    print_str "\n"
+L1:
+    t8 = area + scale
+    return t8
+end compute
+
+function main (main)
+    param 5
+    t1 = call sk_compute, 1
+    r = t1
+    print_str "compute(5) = "
+    print r
+    print_str "\n"
+    return 0
+end main

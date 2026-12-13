@@ -1,0 +1,45 @@
+function sumValid (sk_sumValid)  params: a n
+    s = 0
+    i = 0
+L1:
+    t1 = i < n
+    ifFalse t1 goto L3
+    t2 = 0
+    t3 = a[i]
+    t4 = t3 > 0
+    ifFalse t4 goto L4
+    t5 = a[i]
+    t6 = t5 < 100
+    ifFalse t6 goto L4
+    t2 = 1
+L4:
+    ifFalse t2 goto L5
+    t7 = a[i]
+    t8 = s + t7
+    s = t8
+    goto L6
+L5:
+    goto L2
+L6:
+L2:
+    t9 = i + 1
+    i = t9
+    goto L1
+L3:
+    return s
+end sumValid
+
+function main (main)
+    data[0] = 5
+    t1 = - 3
+    data[1] = t1
+    data[2] = 250
+    data[3] = 40
+    t2 = &data
+    param t2
+    param 4
+    t3 = call sk_sumValid, 2
+    print t3
+    print_str "\n"
+    return 0
+end main

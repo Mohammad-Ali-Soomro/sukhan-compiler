@@ -1,0 +1,20 @@
+// 09_input.skn - reading numbers with cin
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cout << "How many numbers? ";
+    cin >> n;
+    int values[100];
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        cin >> values[i];
+        total += values[i];
+    }
+    cout << "total = " << total << endl;
+    if (n > 0) {
+        cout << "average = " << total / n << endl;
+    }
+    return 0;
+}

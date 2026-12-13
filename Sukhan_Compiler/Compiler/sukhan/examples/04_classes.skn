@@ -1,0 +1,79 @@
+// 04_classes.skn - classes, structs, methods, public/private members
+#include <iostream>
+using namespace std;
+
+struct Point {
+    int x;
+    int y;
+
+    int manhattan() {
+        return abs(x) + abs(y);
+    }
+
+    void move(int dx, int dy) {
+        x += dx;
+        y += dy;
+    }
+};
+
+class Account {
+private:
+    int balance;
+    int transactions;
+
+public:
+    void deposit(int amount) {
+        if (amount > 0) {
+            balance += amount;
+            record();
+        }
+    }
+
+    bool withdraw(int amount) {
+        if (amount > balance) {
+            return false;
+        }
+        balance -= amount;
+        record();
+        return true;
+    }
+
+    int getBalance() {
+        return balance;
+    }
+
+    int getTransactions() {
+        return transactions;
+    }
+
+private:
+    void record() {
+        transactions++;
+    }
+};
+
+int abs(int v) {
+    if (v < 0) {
+        return -v;
+    }
+    return v;
+}
+
+int main() {
+    Point p;
+    p.x = 3;
+    p.y = -4;
+    cout << "p = (" << p.x << ", " << p.y << "), manhattan = " << p.manhattan() << endl;
+    p.move(2, 10);
+    cout << "after move: (" << p.x << ", " << p.y << ")" << endl;
+
+    Account acc;
+    acc.deposit(500);
+    acc.deposit(250);
+    bool ok = acc.withdraw(100);
+    bool tooMuch = acc.withdraw(10000);
+    cout << "withdraw 100 ok? " << ok << ", withdraw 10000 ok? " << tooMuch << endl;
+    cout << "balance = " << acc.getBalance() << " after "
+         << acc.getTransactions() << " transactions" << endl;
+    return 0;
+}

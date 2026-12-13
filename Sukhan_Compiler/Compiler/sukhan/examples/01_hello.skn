@@ -1,0 +1,13 @@
+// 01_hello.skn - the smallest useful Sukhan program
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Assalam-o-Alaikum from Sukhan!" << endl;
+    int a = 7;
+    int b = 5;
+    cout << "a + b = " << a + b << endl;
+    cout << "a * b - 3 = " << a * b - 3 << endl;
+    cout << "a / b = " << a / b << ", a % b = " << a % b << endl;
+    return 0;
+}

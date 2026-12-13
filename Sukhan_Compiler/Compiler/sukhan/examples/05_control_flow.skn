@@ -1,0 +1,46 @@
+// 05_control_flow.skn - if/else chains, while, for, break, continue, && and ||
+#include <iostream>
+using namespace std;
+
+int main() {
+    // FizzBuzz from 1 to 15
+    for (int i = 1; i <= 15; i++) {
+        if (i % 15 == 0) {
+            cout << "FizzBuzz";
+        } else if (i % 3 == 0) {
+            cout << "Fizz";
+        } else if (i % 5 == 0) {
+            cout << "Buzz";
+        } else {
+            cout << i;
+        }
+        cout << " ";
+    }
+    cout << endl;
+
+    // continue skips odd numbers, break stops at 20
+    int evens = 0;
+    int n = 0;
+    while (true) {
+        n++;
+        if (n > 20) {
+            break;
+        }
+        if (n % 2 == 1) {
+            continue;
+        }
+        evens += n;
+    }
+    cout << "sum of even numbers up to 20 = " << evens << endl;
+
+    // short-circuit: the right side is not evaluated when not needed
+    int x = 0;
+    if (x != 0 && 10 / x > 1) {
+        cout << "not printed" << endl;
+    } else {
+        cout << "short-circuit && avoided division by zero" << endl;
+    }
+    bool inRange = x >= 0 || x < -100;
+    cout << "inRange = " << inRange << ", !inRange = " << !inRange << endl;
+    return 0;
+}

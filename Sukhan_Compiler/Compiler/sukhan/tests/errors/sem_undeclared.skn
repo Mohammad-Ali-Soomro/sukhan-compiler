@@ -1,0 +1,7 @@
+// semantic errors: undeclared variable and undeclared function
+int main() {
+    int a = 5;
+    b = a + 1;
+    int c = square(a);
+    return 0;
+}

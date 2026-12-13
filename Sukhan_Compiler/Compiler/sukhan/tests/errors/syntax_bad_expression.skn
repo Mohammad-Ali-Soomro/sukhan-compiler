@@ -1,0 +1,5 @@
+// syntax error: an operator with no right-hand operand
+int main() {
+    int x = 3 * ;
+    return 0;
+}
